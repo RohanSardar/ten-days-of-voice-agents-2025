@@ -21,7 +21,7 @@ export interface AppConfig {
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'LiveKit',
-  pageTitle: 'Active Recall Coach',
+  pageTitle: 'Zoho SDR',
   pageDescription: 'A voice agent built with Murf Falcon',
 
   supportsChatInput: true,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#8be30fff',
+  accent: '#f0829cff',
   //accent: '#002cf2',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#aee34bff',
+  accentDark: '#f0829cff',
   //accentDark: '#1fd5f9',
   startButtonText: 'Start call',
 
