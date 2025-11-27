@@ -21,7 +21,7 @@ export interface AppConfig {
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'LiveKit',
-  pageTitle: 'Fraud Alert Voice Agent',
+  pageTitle: 'Food & Grocery Ordering Agent',
   pageDescription: 'A voice agent built with Murf Falcon',
 
   supportsChatInput: true,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#c682f0ff',
+  accent: '#dbea92ff',
   //accent: '#002cf2',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#c682f0ff',
+  accentDark: '#dbea92ff',
   //accentDark: '#1fd5f9',
   startButtonText: 'Start call',
 

@@ -1,0 +1,43 @@
+{
+  "order_id": "b8ead34c-0a16-4641-a739-975195986a9b",
+  "timestamp": "2025-11-27T20:35:13.270314",
+  "items": [
+    {
+      "name": "organic egg (1 pcs)",
+      "id": "item_003",
+      "quantity": 30,
+      "unit_price": 10,
+      "subtotal": 300
+    },
+    {
+      "name": "rice (1 kg)",
+      "id": "item_019",
+      "quantity": 10,
+      "unit_price": 80,
+      "subtotal": 800
+    },
+    {
+      "name": "flour (1 kg)",
+      "id": "item_004",
+      "quantity": 5,
+      "unit_price": 50,
+      "subtotal": 250
+    },
+    {
+      "name": "potato (1 kg)",
+      "id": "item_005",
+      "quantity": 5,
+      "unit_price": 30,
+      "subtotal": 150
+    },
+    {
+      "name": "onion (1 kg)",
+      "id": "item_006",
+      "quantity": 5,
+      "unit_price": 40,
+      "subtotal": 200
+    }
+  ],
+  "total_price": 1700.0,
+  "status": "placed"
+}
