@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 from typing import List, Optional, Dict, Any
 import uuid
+import db_utils
 
 from dotenv import load_dotenv
 from livekit.agents import (
@@ -27,8 +28,6 @@ from livekit.plugins.turn_detector.multilingual import MultilingualModel
 logger = logging.getLogger("agent")
 
 load_dotenv(".env.local")
-
-FRAUD_DB_FILE = "data/fraud_db.json"
 
 class FraudTask(AgentTask[None]):
     def __init__(self) -> None:
@@ -106,34 +105,23 @@ class FraudTask(AgentTask[None]):
         """
         logger.info(f"Looking up case for username: {username}")
         try:
-            if not os.path.exists(FRAUD_DB_FILE):
-                return "Error: Database not found."
+            case = db_utils.get_case_by_username(username)
             
-            with open(FRAUD_DB_FILE, "r") as f:
-                data = json.load(f)
-            
-            if isinstance(data, list):
-                cases = data
-            else:
-                cases = [data]
-            
-            # Simple case-insensitive match
-            for case in cases:
-                if case.get("userName", "").lower() == username.lower():
-                    self._current_case = case
-                    # Return relevant info for the agent to use in conversation
-                    return json.dumps({
-                        "found": True,
-                        "securityQuestion": case.get("securityQuestion"),
-                        "securityAnswer": case.get("securityAnswer"), 
-                        "transactionDetails": {
-                            "merchant": case.get("transactionName"),
-                            "amount": case.get("amount"),
-                            "time": case.get("transactionTime"),
-                            "location": case.get("location"),
-                            "cardEnding": case.get("cardEnding")
-                        }
-                    })
+            if case:
+                self._current_case = case
+                # Return relevant info for the agent to use in conversation
+                return json.dumps({
+                    "found": True,
+                    "securityQuestion": case.get("security_question"),
+                    "securityAnswer": case.get("security_answer"), 
+                    "transactionDetails": {
+                        "merchant": case.get("transaction_name"),
+                        "amount": case.get("amount"),
+                        "time": case.get("transaction_time"),
+                        "location": case.get("location"),
+                        "cardEnding": case.get("card_ending")
+                    }
+                })
             
             return json.dumps({"found": False, "message": "User not found."})
             
@@ -156,31 +144,10 @@ class FraudTask(AgentTask[None]):
         logger.info(f"Updating case resolution: {resolution} - {notes}")
         
         try:
-            with open(FRAUD_DB_FILE, "r") as f:
-                data = json.load(f)
+            username = self._current_case.get("username")
+            success = db_utils.update_case_status(username, resolution, notes)
             
-            if isinstance(data, list):
-                cases = data
-                is_list = True
-            else:
-                cases = [data]
-                is_list = False
-            
-            updated = False
-            for i, case in enumerate(cases):
-                if case.get("userName") == self._current_case.get("userName"):
-                    cases[i]["status"] = resolution
-                    cases[i]["outcome_notes"] = notes
-                    cases[i]["last_updated"] = datetime.now().isoformat()
-                    updated = True
-                    break
-            
-            if updated:
-                with open(FRAUD_DB_FILE, "w") as f:
-                    if is_list:
-                        json.dump(cases, f, indent=2)
-                    else:
-                        json.dump(cases[0], f, indent=2)
+            if success:
                 return "Case updated successfully."
             else:
                 return "Error: Case not found in database to update."
@@ -200,6 +167,10 @@ async def entrypoint(ctx: JobContext):
     }
 
     logger.info("Starting Fraud Alert Agent")
+    
+    # Initialize and seed database
+    db_utils.init_db()
+    db_utils.seed_db()
 
     # Set up a voice AI pipeline 
     session = AgentSession(
