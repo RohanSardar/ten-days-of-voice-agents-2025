@@ -21,8 +21,8 @@ export interface AppConfig {
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'LiveKit',
-  pageTitle: 'Food & Grocery Ordering Agent',
-  pageDescription: 'A voice agent built with Murf Falcon',
+  pageTitle: 'D&D Game Master',
+  pageDescription: 'An interactive voice adventure',
 
   supportsChatInput: true,
   supportsVideoInput: true,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#dbea92ff',
+  accent: '#56cce6ff',
   //accent: '#002cf2',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#dbea92ff',
+  accentDark: '#56cce6ff',
   //accentDark: '#1fd5f9',
   startButtonText: 'Start call',
 
