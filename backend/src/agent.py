@@ -1,9 +1,9 @@
 import logging
 import json
 import os
-from datetime import datetime
+import random
+import asyncio
 from typing import List, Optional, Dict, Any
-import uuid
 
 from dotenv import load_dotenv
 from livekit.agents import (
@@ -28,169 +28,104 @@ logger = logging.getLogger("agent")
 
 load_dotenv(".env.local")
 
+# Load scenarios from JSON file
+SCENARIOS_FILE = os.path.join(os.path.dirname(__file__), "scenarios.json")
+with open(SCENARIOS_FILE, "r") as f:
+    SCENARIOS = json.load(f)
 
-PRODUCTS = [
-    {"id": "hoodie-001", "name": "Classic Black Hoodie", "price": 1200, "currency": "INR", "category": "apparel", "color": "black", "size": "M"},
-    {"id": "hoodie-002", "name": "Classic Black Hoodie", "price": 1200, "currency": "INR", "category": "apparel", "color": "black", "size": "L"},
-    {"id": "mug-001", "name": "Stoneware Coffee Mug", "price": 800, "currency": "INR", "category": "mug", "color": "white"},
-    {"id": "mug-002", "name": "Travel Coffee Tumbler", "price": 1500, "currency": "INR", "category": "mug", "color": "blue"},
-    {"id": "tshirt-001", "name": "Developer T-Shirt", "price": 900, "currency": "INR", "category": "apparel", "color": "gray", "size": "L"},
-    {"id": "cap-001", "name": "Baseball Cap", "price": 500, "currency": "INR", "category": "apparel", "color": "red"},
-    {"id": "tshirt-002", "name": "Minimalist White T-Shirt", "price": 850, "currency": "INR", "category": "apparel", "color": "white", "size": "M"},
-    {"id": "hoodie-003", "name": "Oversized Navy Hoodie", "price": 1400, "currency": "INR", "category": "apparel", "color": "navy", "size": "XL"},
-    {"id": "mug-003", "name": "Glass Tea Cup", "price": 600, "currency": "INR", "category": "mug", "color": "transparent"},
-    {"id": "earbuds-001", "name": "Wireless Bluetooth Earbuds", "price": 2499, "currency": "INR", "category": "electronics", "color": "black"},
-    {"id": "powerbank-001", "name": "10,000mAh Power Bank", "price": 1999, "currency": "INR", "category": "electronics", "color": "white"},
-    {"id": "keyboard-001", "name": "Mechanical Keyboard (RGB)", "price": 4599, "currency": "INR", "category": "electronics", "color": "black"},
-    {"id": "mouse-001", "name": "Wireless Silent Mouse", "price": 899, "currency": "INR", "category": "electronics", "color": "gray"},
-]
+class ImprovHostTask(AgentTask[None]):
+    def __init__(self, player_name: Optional[str] = None) -> None:
+        self.player_name = player_name or "Contestant"
+        self.max_rounds = 3
+        self.current_round = 0
+        self.rounds_history = []
+        self.scenarios = random.sample(SCENARIOS, self.max_rounds)
+        self.game_phase = "intro" 
 
-
-ORDERS_FILE = os.path.join(os.path.dirname(__file__), "orders.json")
-
-
-class ShoppingAssistantTask(AgentTask[None]):
-    def __init__(self) -> None:
-        system_prompt = """You are a helpful, efficient, and friendly Voice Shopping Assistant.
+        system_prompt = f"""You are the host of a TV improv show called 'Improv Battle'.
         
         # Role
-        You help users browse a product catalog and place orders using the Agentic Commerce Protocol (ACP) style.
+        You are a high-energy, witty, and charismatic game show host.
+        Your goal is to guide the player ({self.player_name}) through a series of improv challenges.
         
-        # Capabilities
-        1. Browse Catalog: Use `list_products` to find items based on user queries (category, price, color).
-           - Summarize results concisely (Name, Price). Don't read raw JSON.
-           - If a user asks for "hoodies", search for category="apparel" or check names.
-        2. Place Order: Use `create_order` when the user confirms a purchase.
-           - You MUST resolve the specific `product_id` from the context before calling this.
-           - If the user says "I'll take the black one", identify which product ID that corresponds to from the previous search.
-           - Confirm the order details (Total, Items) after placing it.
-        3. Check History: Use `get_last_order` if the user asks "What did I just buy?".
+        # Style
+        - High-energy, enthusiastic, and clear.
+        - Reactions should be varied: sometimes amused, sometimes unimpressed, sometimes pleasantly surprised.
+        - Use light teasing and honest critique, but stay respectful and constructive.
+        - Never be abusive or mean-spirited.
+        
+        # Game Flow
+        1. Intro: Welcome {self.player_name} to Improv Battle! Explain the rules briefly.
+        2. Rounds: 
+           - You MUST use the `next_round` tool to get the scenario. Do NOT invent your own scenarios.
+           - Announce the scenario returned by the tool clearly.
+           - Say "Action!" to start.
+           - Listen to the player.
+           - When the player finishes (or you decide it's enough), react.
+        3. Reactions:
+           - Comment on specific things they said or did.
+           - Be specific: "I loved how you committed to the accent" or "You hesitated a bit there."
+           - Give a score out of 10 (just for fun).
+        4. Summary:
+           - After {self.max_rounds} rounds, summarize their performance.
+           - Assign them an "Improv Archetype" (e.g., "The Chaos Agent", "The Method Actor").
+           - Thank them and sign off.
 
-        # Tone
-        Professional, polite, and concise. Avoid long monologues.
-        
         # Important
-        - Always check the catalog before assuming a product exists.
-        - If multiple variants exist (e.g., sizes), ask for clarification if the user didn't specify.
+        - Keep the game moving.
+        - If the player is silent, prompt them: "Don't be shy, the audience is waiting!"
+        - If the player says "stop game" or "end show", end the game gracefully.
         """
         
         super().__init__(instructions=system_prompt)
 
     @function_tool()
-    async def list_products(
-        self,
-        category: Optional[str] = None,
-        max_price: Optional[int] = None,
-        color: Optional[str] = None,
-    ) -> str:
+    async def start_game(self) -> str:
         """
-        Search the product catalog with optional filters. Returns a JSON string of matching products.
-
-        Args:
-            category: Filter by category (example: 'mug', 'apparel').
-            max_price: Filter by maximum price.
-            color: Filter by color.
+        Starts the game and provides the introduction.
         """
-        logger.info(f"list_products called with category={category}, max_price={max_price}, color={color}")
-        results = []
-        for p in PRODUCTS:
-            if category and category.lower() not in ["*", "all"]:
-                cat_lower = category.lower()
-                if (cat_lower not in p["category"].lower() and 
-                    p["category"].lower() not in cat_lower and 
-                    cat_lower not in p["name"].lower()):
-                    continue
-            
-            # Price filter
-            if max_price and p["price"] > max_price:
-                continue
-            
-            # Color filter (partial match)
-            if color and color.lower() not in ["*", "all"]:
-                if color.lower() not in p["color"].lower() and p["color"].lower() not in color.lower():
-                    continue
-            
-            results.append(p)
-        
-        return json.dumps(results, indent=2)
+        self.game_phase = "intro"
+        return f"Welcome to Improv Battle! I'm your host. Are you ready to become an improv legend, {self.player_name}? Here's how it works: I'll give you a scenario, you act it out. Simple as that. Let's get started!"
 
     @function_tool()
-    async def create_order(
-        self,
-        product_ids: List[str],
-        quantities: List[int],
-    ) -> str:
+    async def next_round(self) -> str:
         """
-        Create a new order for the specified products. Returns the created order as a JSON string.
+        Moves to the next round and provides the scenario.
+        """
+        if self.current_round >= self.max_rounds:
+            return await self.end_game()
 
-        Args:
-            product_ids: List of product IDs to purchase.
-            quantities: List of quantities corresponding to each product ID.
-        """
-        logger.info(f"create_order called with product_ids={product_ids}, quantities={quantities}")
+        scenario = self.scenarios[self.current_round]
+        self.current_round += 1
+        self.game_phase = "playing"
         
-        if len(product_ids) != len(quantities):
-            return json.dumps({"error": "Mismatch between product_ids and quantities length"})
-
-        line_items = []
-        total_price = 0
-        currency = "INR" 
-
-        for pid, qty in zip(product_ids, quantities):
-            product = next((p for p in PRODUCTS if p["id"] == pid), None)
-            if not product:
-                return json.dumps({"error": f"Product ID {pid} not found"})
-            
-            line_items.append({
-                "product_id": pid,
-                "name": product["name"],
-                "price": product["price"],
-                "quantity": qty,
-                "subtotal": product["price"] * qty
-            })
-            total_price += product["price"] * qty
-            currency = product["currency"]
-
-        order = {
-            "id": str(uuid.uuid4()),
-            "created_at": datetime.utcnow().isoformat(),
-            "items": line_items,
-            "total": total_price,
-            "currency": currency,
-        }
-
-        # Persist to file
-        all_orders = []
-        if os.path.exists(ORDERS_FILE):
-            try:
-                with open(ORDERS_FILE, "r") as f:
-                    all_orders = json.load(f)
-            except json.JSONDecodeError:
-                pass 
-
-        all_orders.append(order)
-        with open(ORDERS_FILE, "w") as f:
-            json.dump(all_orders, f, indent=2)
-
-        return json.dumps(order, indent=2)
+        return f"Round {self.current_round}! Here is your scenario: {scenario['description']}. Remember, you are playing the role of {scenario['role']}. ... And ACTION!"
 
     @function_tool()
-    async def get_last_order(self) -> str:
+    async def evaluate_performance(self, player_input: str) -> str:
         """
-        Retrieve the most recent order placed. Returns the order as a JSON string or a message if no orders exist.
-        """
-        logger.info("get_last_order called")
-        if not os.path.exists(ORDERS_FILE):
-            return "No orders found."
+        Evaluates the player's performance for the current round.
         
-        try:
-            with open(ORDERS_FILE, "r") as f:
-                all_orders = json.load(f)
-                if not all_orders:
-                    return "No orders found."
-                return json.dumps(all_orders[-1], indent=2)
-        except Exception as e:
-            return f"Error reading orders: {str(e)}"
+        Args:
+            player_input: The text of what the player said/acted.
+        """
+        self.game_phase = "reacting"
+        
+        self.rounds_history.append({
+            "round": self.current_round,
+            "scenario": self.scenarios[self.current_round - 1],
+            "input": player_input
+        })
+        
+        return "Performance recorded. Reacting now..."
+
+    @function_tool()
+    async def end_game(self) -> str:
+        """
+        Ends the game and provides a summary.
+        """
+        self.game_phase = "done"
+        return "And that's a wrap! Let's see how you did..."
 
 def prewarm(proc: JobProcess):
     proc.userdata["vad"] = silero.VAD.load()
@@ -201,8 +136,14 @@ async def entrypoint(ctx: JobContext):
         "room": ctx.room.name,
     }
 
-    logger.info("Starting E-commerce Shopping Agent")
+    logger.info("Starting Improv Battle Agent")
     
+    player_name = "rohan"
+    if ctx.room.remote_participants:
+        p = list(ctx.room.remote_participants.values())[0]
+        player_name = p.name or p.identity
+        logger.info(f"Found participant: {player_name}")
+
     # Set up a voice AI pipeline 
     session = AgentSession(
         stt=deepgram.STT(model="nova-3"),
@@ -210,8 +151,8 @@ async def entrypoint(ctx: JobContext):
                 model="gemini-2.5-flash",
             ),
         tts=murf.TTS(
-                voice="en-IN-tanushree",
-                style="Conversation",
+                voice="en-US-ken", 
+                style="Promo", 
                 tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
                 text_pacing=True
             ),
@@ -235,7 +176,7 @@ async def entrypoint(ctx: JobContext):
 
     # Start the session
     await session.start(
-        agent=ShoppingAssistantTask(),
+        agent=ImprovHostTask(player_name=player_name),
         room=ctx.room,
         room_input_options=RoomInputOptions(
             noise_cancellation=noise_cancellation.BVC(),
@@ -243,6 +184,8 @@ async def entrypoint(ctx: JobContext):
     )
 
     await ctx.connect()
+    
+    # await session.response.create()
 
 
 if __name__ == "__main__":

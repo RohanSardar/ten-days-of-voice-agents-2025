@@ -1,0 +1,32 @@
+[
+    {
+        "id": "drink_customization_question",
+        "description": "You are a café worker asking a customer how they’d like their drink prepared.",
+        "role": "Café Worker",
+        "situation": "You need to confirm whether they want extra ice or no ice."
+    },
+    {
+        "id": "directions_to_station",
+        "description": "You are a passerby giving someone simple directions to the nearest train station.",
+        "role": "Helpful Stranger",
+        "situation": "They are holding a map and look unsure where to go."
+    },
+    {
+        "id": "bus_schedule_info",
+        "description": "You are a bus driver informing a rider when the next stop is coming up.",
+        "role": "Bus Driver",
+        "situation": "The passenger isn’t familiar with the route."
+    },
+    {
+        "id": "store_size_exchange",
+        "description": "You are a store clerk helping a customer find the correct size for a shirt.",
+        "role": "Store Clerk",
+        "situation": "The customer wants to try a size up."
+    },
+    {
+        "id": "neighbor_package_notice",
+        "description": "You are a neighbor letting someone know they have a package on their doorstep.",
+        "role": "Neighbor",
+        "situation": "You spotted the box while coming home."
+    }
+]

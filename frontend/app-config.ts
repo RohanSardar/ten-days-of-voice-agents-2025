@@ -21,7 +21,7 @@ export interface AppConfig {
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'LiveKit',
-  pageTitle: 'E-commerce Agent',
+  pageTitle: 'Voice Improv Battle',
   pageDescription: 'An interactive voice adventure',
 
   supportsChatInput: true,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#c9ce71ff',
+  accent: '#f77eedff',
   //accent: '#002cf2',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#c9ce71ff',
+  accentDark: '#f77eedff',
   //accentDark: '#1fd5f9',
   startButtonText: 'Start call',
 

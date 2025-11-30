@@ -14,11 +14,11 @@ export default async function Layout({ children }: LayoutProps) {
       <header className="fixed top-0 left-0 z-50 hidden w-full flex-row justify-between p-6 md:flex">
         
         <span className="text-foreground font-mono text-xs font-bold tracking-wider uppercase">
-          Day 9
+          Day 10
         </span>
 
         <span className="text-foreground font-mono text-xs font-bold tracking-wider uppercase">
-          E-commerce Agent
+          Voice Improv Battle
         </span>
 
       </header>

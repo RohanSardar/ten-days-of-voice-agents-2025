@@ -54,9 +54,10 @@ export function useRoom(appConfig: AppConfig) {
             body: JSON.stringify({
               room_config: appConfig.agentName
                 ? {
-                    agents: [{ agent_name: appConfig.agentName }],
-                  }
+                  agents: [{ agent_name: appConfig.agentName }],
+                }
                 : undefined,
+              participant_name: (appConfig as any).participantName,
             }),
           });
           return await res.json();
@@ -68,7 +69,7 @@ export function useRoom(appConfig: AppConfig) {
     [appConfig]
   );
 
-  const startSession = useCallback(() => {
+  const startSession = useCallback((participantName: string) => {
     setIsSessionActive(true);
 
     if (room.state === 'disconnected') {
@@ -78,17 +79,12 @@ export function useRoom(appConfig: AppConfig) {
           preConnectBuffer: isPreConnectBufferEnabled,
         }),
         tokenSource
-          .fetch({ agentName: appConfig.agentName })
+          .fetch({ agentName: appConfig.agentName, participantName } as any)
           .then((connectionDetails) =>
             room.connect(connectionDetails.serverUrl, connectionDetails.participantToken)
           ),
       ]).catch((error) => {
         if (aborted.current) {
-          // Once the effect has cleaned up after itself, drop any errors
-          //
-          // These errors are likely caused by this effect rerunning rapidly,
-          // resulting in a previous run `disconnect` running in parallel with
-          // a current run `connect`
           return;
         }
 

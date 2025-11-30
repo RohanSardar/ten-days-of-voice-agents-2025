@@ -1,4 +1,5 @@
 import { Button } from '@/components/livekit/button';
+import React from 'react';
 
 function WelcomeImage() {
   return (
@@ -20,7 +21,7 @@ function WelcomeImage() {
 
 interface WelcomeViewProps {
   startButtonText: string;
-  onStartCall: () => void;
+  onStartCall: (name: string) => void;
 }
 
 export const WelcomeView = ({
@@ -28,18 +29,42 @@ export const WelcomeView = ({
   onStartCall,
   ref,
 }: React.ComponentProps<'div'> & WelcomeViewProps) => {
+  const [name, setName] = React.useState('');
+
   return (
     <div ref={ref}>
       <section className="bg-background flex flex-col items-center justify-center text-center">
         <WelcomeImage />
 
         <p className="text-foreground max-w-prose pt-1 leading-6 font-medium">
-          Chat live with the AI powered E-commerce Agent
+          Improv Battle: Voice AI Host
         </p>
 
-        <Button variant="primary" size="lg" onClick={onStartCall} className="mt-6 w-64 font-mono">
-          {startButtonText}
-        </Button>
+        <div className="mt-6 w-64 space-y-4">
+          <div className="flex flex-col gap-2 text-left">
+            <label htmlFor="name" className="text-sm font-medium">
+              Enter your name
+            </label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Type your name here"
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+          </div>
+
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => onStartCall(name)}
+            className="w-full font-mono"
+            disabled={!name.trim()}
+          >
+            {startButtonText}
+          </Button>
+        </div>
       </section>
 
       <div className="fixed bottom-5 left-0 flex w-full items-center justify-center">
