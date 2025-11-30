@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dfee154d-076a-4c43-aa6b-8704327aed0c",
+    "created_at": "2025-11-30T10:20:52.204834",
+    "items": [
+      {
+        "product_id": "hoodie-001",
+        "name": "Classic Black Hoodie",
+        "price": 1200,
+        "quantity": 1,
+        "subtotal": 1200
+      }
+    ],
+    "total": 1200,
+    "currency": "INR"
+  },
+  {
+    "id": "a88b4576-ff1f-4346-ac13-0861e22e2db9",
+    "created_at": "2025-11-30T10:22:05.113457",
+    "items": [
+      {
+        "product_id": "earbuds-001",
+        "name": "Wireless Bluetooth Earbuds",
+        "price": 2499,
+        "quantity": 1,
+        "subtotal": 2499
+      }
+    ],
+    "total": 2499,
+    "currency": "INR"
+  }
+]

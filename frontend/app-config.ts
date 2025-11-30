@@ -21,7 +21,7 @@ export interface AppConfig {
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
   companyName: 'LiveKit',
-  pageTitle: 'D&D Game Master',
+  pageTitle: 'E-commerce Agent',
   pageDescription: 'An interactive voice adventure',
 
   supportsChatInput: true,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#56cce6ff',
+  accent: '#c9ce71ff',
   //accent: '#002cf2',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#56cce6ff',
+  accentDark: '#c9ce71ff',
   //accentDark: '#1fd5f9',
   startButtonText: 'Start call',
 
